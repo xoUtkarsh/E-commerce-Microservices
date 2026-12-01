@@ -1,6 +1,7 @@
 package com.ecommerce.order.controllers;
 
 import com.ecommerce.order.dto.CartItemRequest;
+import jakarta.validation.Valid;
 import com.ecommerce.order.models.CartItem;
 import com.ecommerce.order.services.CartService;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +21,7 @@ public class CartController {
     @PostMapping
     public ResponseEntity<String> addToCart(
             @RequestHeader("X-User-ID") String userId,
-            @RequestBody CartItemRequest request) {
+            @Valid @RequestBody CartItemRequest request) {
         if (!cartService.addToCart(userId, request)) {
             return ResponseEntity.badRequest().body("Not able to complete the request");
         }
