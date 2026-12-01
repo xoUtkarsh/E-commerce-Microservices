@@ -7,7 +7,7 @@ spring:
     config:
       server:
         native:
-          search-locations: file:///C:/Users/Asus/Desktop/Ecom%20Microservices/configserver/src/main/resources/config
+          search-locations: ${CONFIG_SEARCH_LOCATIONS:classpath:/config}
   rabbitmq:
     host: localhost
     port: 5672
@@ -19,7 +19,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: "health,info"
 
 server:
   port: 8888

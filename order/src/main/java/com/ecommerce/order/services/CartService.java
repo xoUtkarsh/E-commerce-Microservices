@@ -13,7 +13,6 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -24,19 +23,21 @@ public class CartService {
     private final CartItemRepository cartItemRepository;
     private final ProductServiceClient productServiceClient;
     private final UserServiceClient userServiceClient;
-    int attempt=0;
 
 //    @CircuitBreaker(name = "productService",fallbackMethod = "addToCartFallback")
     @Retry(name = "retryBreaker",fallbackMethod = "addToCartFallback")
     public boolean addToCart(String userId, CartItemRequest request) {
         // Look for product
-        System.out.println("ATTEMPT: "+ ++attempt);
+        if (request == null || request.getProductId() == null || request.getQuantity() == null
+                || request.getProductId() <= 0 || request.getQuantity() <= 0) {
+            return false;
+        }
         ProductResponse productResponse = productServiceClient.getProductDetails(String.valueOf(request.getProductId()));
-        if (productResponse==null)
+        if (productResponse == null || !Boolean.TRUE.equals(productResponse.getActive())
+                || productResponse.getPrice() == null || productResponse.getPrice().signum() < 0
+                || productResponse.getStockQuantity() == null) {
             return false;
-
-        if (productResponse.getStockQuantity() < request.getQuantity())
-            return false;
+        }
 
         UserResponse userResponse=userServiceClient.getUserDetails(userId);
         if(userResponse==null)
@@ -50,10 +51,15 @@ public class CartService {
 //        User user = userOpt.get();
 
         CartItem existingCartItem = cartItemRepository.findByUserIdAndProductId(userId, request.getProductId());
+        long desiredQuantity = (long) request.getQuantity()
+                + (existingCartItem == null ? 0L : existingCartItem.getQuantity());
+        if (desiredQuantity > productResponse.getStockQuantity() || desiredQuantity > Integer.MAX_VALUE) {
+            return false;
+        }
         if (existingCartItem != null) {
             // Update the quantity
-            existingCartItem.setQuantity(existingCartItem.getQuantity() + request.getQuantity());
-            existingCartItem.setPrice(BigDecimal.valueOf(1000));
+            existingCartItem.setQuantity((int) desiredQuantity);
+            existingCartItem.setPrice(productResponse.getPrice());
             cartItemRepository.save(existingCartItem);
         } else {
             // Create new cart item
@@ -61,7 +67,7 @@ public class CartService {
             cartItem.setUserId(userId);
             cartItem.setProductId(request.getProductId());
             cartItem.setQuantity(request.getQuantity());
-            cartItem.setPrice(BigDecimal.valueOf(1000));
+            cartItem.setPrice(productResponse.getPrice());
             cartItemRepository.save(cartItem);
         }
         return true;
@@ -69,7 +75,7 @@ public class CartService {
 
     public boolean addToCartFallback(String userId,CartItemRequest request,Exception exception){
 //        System.out.println("FALLBACK CALLED");
-        exception.printStackTrace();
+        // Do not disclose internal exception traces to clients.
         return false;
 
     }
