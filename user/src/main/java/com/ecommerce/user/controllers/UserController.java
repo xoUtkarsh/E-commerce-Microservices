@@ -8,6 +8,7 @@ package com.ecommerce.user.controllers;
 
 
 import com.ecommerce.user.dto.UserRequest;
+import jakarta.validation.Valid;
 import com.ecommerce.user.dto.UserResponse;
 import com.ecommerce.user.services.UserService;
 import lombok.RequiredArgsConstructor;
@@ -43,9 +44,9 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<String> createUser(@RequestBody UserRequest userRequest){
+    public ResponseEntity<String> createUser(@Valid @RequestBody UserRequest userRequest){
         userService.addUser(userRequest);
-        return ResponseEntity.ok("User added successfully");
+        return ResponseEntity.status(HttpStatus.CREATED).body("User added successfully");
     }
 
     @PutMapping("/{id}")
