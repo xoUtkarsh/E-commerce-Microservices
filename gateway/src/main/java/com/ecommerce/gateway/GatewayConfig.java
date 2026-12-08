@@ -14,12 +14,15 @@ public class GatewayConfig {
 
     @Bean
     public RedisRateLimiter redisRateLimiter(){
-        return new RedisRateLimiter(1,1,1);
+        return new RedisRateLimiter(15,30,1);
     }
 
     @Bean
     public KeyResolver hostNameKeyResolver() {
-        return exchange -> Mono.just(exchange.getRequest().getRemoteAddress().getHostName());
+        return exchange -> exchange.getPrincipal()
+                .map(principal -> principal.getName())
+                .switchIfEmpty(Mono.just(exchange.getRequest().getRemoteAddress() == null
+                        ? "anonymous" : exchange.getRequest().getRemoteAddress().getAddress().getHostAddress()));
     }
 
     @Bean
@@ -28,7 +31,7 @@ public class GatewayConfig {
                 .route("product-service", r ->
                         r.path("/products/**")
                                 .filters(f -> f.retry(retryConfig -> retryConfig
-                                                .setRetries(10)
+                                                .setRetries(2)
                                                 .setMethods(HttpMethod.GET)
                                         )
                                         .requestRateLimiter(config -> config

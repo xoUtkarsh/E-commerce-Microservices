@@ -1,0 +1,17 @@
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Runtime state
+logs/
+**/logs/
+**/.data/
+**/target/
+**/node_modules/
+**/dist/
+.idea/
+.vscode/

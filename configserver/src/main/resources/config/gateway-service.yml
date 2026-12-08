@@ -54,17 +54,17 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: "health,info,prometheus"
   endpoint:
     health:
-      show-details: always
+      show-details: when_authorized
   health:
     circuitbreakers:
       enabled: true
 
   tracing:
     sampling:
-      probability: 1.0
+      probability: ${TRACING_SAMPLE_RATE:0.1}
 
 
 #Circuit Breakers
@@ -88,4 +88,4 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://localhost:8443/realms/ecom-app
+          issuer-uri: ${OAUTH2_ISSUER_URI:http://localhost:8443/realms/ecom-app}
