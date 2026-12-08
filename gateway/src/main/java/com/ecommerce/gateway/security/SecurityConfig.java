@@ -27,8 +27,9 @@ public class SecurityConfig {
                 .csrf(csrf-> csrf.disable())
                 .authorizeExchange(exchange-> exchange
 //                        chechk this pattern part if error fix will be /api/products/** mostly
-                        .pathMatchers("/products/**").hasRole("PRODUCT")
-                        .anyExchange().authenticated())
+                        .pathMatchers(org.springframework.http.HttpMethod.POST, "/users", "/users/").permitAll()
+                        .pathMatchers("/users/me", "/orders/**", "/cart/**", "/products/**").authenticated()
+                        .anyExchange().denyAll())
                 .oauth2ResourceServer(oauth2->oauth2.jwt(jwt->
                         jwt.jwtAuthenticationConverter(grantedAuthoritiesExtractor())))
                 .build();
@@ -38,16 +39,14 @@ public class SecurityConfig {
         ReactiveJwtAuthenticationConverter jwtAuthenticationConverter=
                 new ReactiveJwtAuthenticationConverter();
         jwtAuthenticationConverter.setJwtGrantedAuthoritiesConverter(jwt->{
-            List<String> roles=jwt.getClaimAsMap("resource_access")
-                    .entrySet().stream()
-                    .filter(entry->entry.getKey().equals("oauth2-pkce"))
-                    .flatMap(entry->((Map<String,List<String>>)entry.getValue())
-                            .get("roles").stream()).toList();
-
-            System.out.println("Extracted roles: "+roles);
-
+            Map<String, Object> realmAccess = jwt.getClaimAsMap("realm_access");
+            if (realmAccess == null || !(realmAccess.get("roles") instanceof java.util.Collection<?> roles)) {
+                return Flux.empty();
+            }
             return Flux.fromIterable(roles)
-                    .map(role->new SimpleGrantedAuthority("ROLE_"+role));
+                    .filter(String.class::isInstance)
+                    .cast(String.class)
+                    .map(role -> new SimpleGrantedAuthority("ROLE_" + role.toUpperCase(java.util.Locale.ROOT)));
         });
 
         return jwtAuthenticationConverter;

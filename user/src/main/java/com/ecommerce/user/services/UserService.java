@@ -44,6 +44,11 @@ public class UserService {
         userRepository.save(user);
     }
 
+    public Optional<UserResponse> fetchCurrentUser(String verifiedSubject) {
+        return userRepository.findByKeyCloakId(verifiedSubject)
+                .map(this::mapToUserResponse);
+    }
+
     public Optional<UserResponse> fetchUser(String id) {
         return userRepository.findById(String.valueOf(id))
                 .map(this::mapToUserResponse);
