@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  ArrowRight, ArrowUpRight, Check, CheckCircle2, ChevronDown, ChevronRight,
+  ArrowRight, ArrowUpRight, CheckCircle2, ChevronDown,
   Heart, Instagram, LoaderCircle, Menu, Minus, Package, Search, ShieldCheck,
   ShoppingBag, SlidersHorizontal, Sparkles, Star, Trash2, Truck, UserRound,
   X, Zap, Headphones, House, Laptop, Shirt, Watch, Leaf, Gift, LogOut
@@ -62,7 +62,7 @@ function ProductCard({ product, index, onAdd, onSave, saved, busy }) {
       <h3 title={product.name}>{product.name}</h3>
       <div className="product-row">
         <strong>{money(product.price)}</strong>
-        <span className="rating"><Star size={14} fill="currentColor" /> 4.8 <span>(24)</span></span>
+        {typeof product.rating === "number" && <span className="rating"><Star size={14} fill="currentColor" /> {product.rating.toFixed(1)}</span>}
       </div>
     </div>
   </article>;
