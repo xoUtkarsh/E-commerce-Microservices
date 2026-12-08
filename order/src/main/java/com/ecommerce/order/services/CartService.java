@@ -1,10 +1,8 @@
 package com.ecommerce.order.services;
 
 import com.ecommerce.order.clients.ProductServiceClient;
-import com.ecommerce.order.clients.UserServiceClient;
 import com.ecommerce.order.dto.CartItemRequest;
 import com.ecommerce.order.dto.ProductResponse;
-import com.ecommerce.order.dto.UserResponse;
 import com.ecommerce.order.models.CartItem;
 import com.ecommerce.order.repository.CartItemRepository;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
@@ -23,7 +21,6 @@ public class CartService {
 
     private final CartItemRepository cartItemRepository;
     private final ProductServiceClient productServiceClient;
-    private final UserServiceClient userServiceClient;
     int attempt=0;
 
 //    @CircuitBreaker(name = "productService",fallbackMethod = "addToCartFallback")
@@ -38,10 +35,7 @@ public class CartService {
         if (productResponse.getStockQuantity() < request.getQuantity())
             return false;
 
-        UserResponse userResponse=userServiceClient.getUserDetails(userId);
-        if(userResponse==null)
-            return false;
-
+        // User identity has already been verified and resolved by the controller.
 //
 //        Optional<User> userOpt = userRepository.findById(Long.valueOf(userId));
 //        if (userOpt.isEmpty())
