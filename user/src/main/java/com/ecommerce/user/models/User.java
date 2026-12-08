@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 public class User {
     @Id
     private String id;
+    @Indexed(unique = true, sparse = true)
     private String keyCloakId;
     private String firstName;
     private String lastName;

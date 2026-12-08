@@ -41,7 +41,16 @@ public class UserService {
         User user = new User();
         updateUserFromRequest(user, userRequest);
         user.setKeyCloakId(keyCloakUserId);
-        userRepository.save(user);
+        try {
+            userRepository.save(user);
+        } catch (RuntimeException persistenceFailure) {
+            try {
+                keyCloakAdminService.deleteUser(token, keyCloakUserId);
+            } catch (RuntimeException cleanupFailure) {
+                persistenceFailure.addSuppressed(cleanupFailure);
+            }
+            throw persistenceFailure;
+        }
     }
 
     public Optional<UserResponse> fetchCurrentUser(String verifiedSubject) {

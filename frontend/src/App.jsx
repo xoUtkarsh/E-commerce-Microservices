@@ -138,8 +138,8 @@ export default function App({ auth }) {
   }, [authenticated, demo, token, notice]);
 
   useEffect(() => {
-    if (!authenticated) { if (!demo) setBag([]); return; }
-    loadBag();
+    if (!authenticated && !demo) { setBag([]); return; }
+    if (authenticated && !demo) loadBag();
   }, [authenticated, loadBag, demo]);
 
   useEffect(() => {
@@ -262,7 +262,7 @@ export default function App({ auth }) {
 
         {!onlySaved && <section className="features site-width" aria-label="Store benefits">
           <div><span className="feature-icon lavender"><Truck size={21}/></span><span><strong>Delivering good vibes</strong><small>Fast and reliable shipping</small></span></div>
-          <div><span className="feature-icon peach"><ShieldCheck size={21}/></span><span><strong>Shop with confidence</strong><small>Secure browsing & checkout</small></span></div>
+          <div><span className="feature-icon peach"><ShieldCheck size={21}/></span><span><strong>Shop with confidence</strong><small>Verified account sign-in</small></span></div>
           <div><span className="feature-icon mint"><Gift size={21}/></span><span><strong>Find your next favorite</strong><small>Thoughtfully selected picks</small></span></div>
         </section>}
 
