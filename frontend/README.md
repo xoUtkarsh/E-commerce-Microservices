@@ -37,3 +37,7 @@ The OIDC client code is provider-agnostic. Replacing Keycloak with Spring Author
 - Do not store access tokens in localStorage or log them.
 - The demo fallback is not live inventory and is not suitable for real checkout.
 - Payments, verified builds, vulnerability reviews, stock reservations, and environment/secret management are required before production launch.
+
+## Production note
+
+This frontend is an integration-ready UI, **not a verified production deployment**. It depends on externally hosted demo images for the sample catalog. The real catalog should use trusted asset URLs and image hosting. For public deployment, prefer a BFF with secure HttpOnly session cookies over exposing OAuth access tokens to JavaScript. Until a BFF exists, the browser OIDC client stores session state in session storage and requires a strong CSP, a carefully reviewed dependency tree, and no XSS vulnerabilities.
