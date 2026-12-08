@@ -1,6 +1,7 @@
 package com.ecommerce.order.controllers;
 
 import com.ecommerce.order.dto.CartItemRequest;
+import jakarta.validation.Valid;
 import com.ecommerce.order.models.CartItem;
 import com.ecommerce.order.security.CurrentCustomerService;
 import com.ecommerce.order.services.CartService;
@@ -24,7 +25,7 @@ public class CartController {
     @PostMapping
     public ResponseEntity<String> addToCart(
             @AuthenticationPrincipal Jwt jwt,
-            @RequestBody CartItemRequest request) {
+            @Valid @RequestBody CartItemRequest request) {
         String userId = currentCustomerService.resolveUserId(jwt);
         if (!cartService.addToCart(userId, request)) {
             return ResponseEntity.badRequest().body("Not able to complete the request");

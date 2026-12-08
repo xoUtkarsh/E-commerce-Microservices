@@ -6,7 +6,7 @@ spring:
           issuer-uri: ${OAUTH2_ISSUER_URI:http://localhost:8443/realms/ecom-app}
   data:
     mongodb:
-      connection-string: mongodb://localhost:27017
+      connection-string: ${MONGODB_URI:mongodb://localhost:27017}
       database: userdb
   rabbitmq:
     host: localhost
@@ -19,11 +19,11 @@ management:
   endpoints:
     web:
       exposure:
-        include: "*"
+        include: "health,info,prometheus"
 
   tracing:
     sampling:
-      probability: 1.0
+      probability: ${TRACING_SAMPLE_RATE:0.1}
 #  datasource:
 #    url: jdbc:postgresql://localhost:5432/userdb
 #    username: xoUtkarsh
@@ -57,8 +57,10 @@ logging:
 
 keycloak:
   admin:
-    username: xoUtkarsh
-    password: 123456
-    server-url: http://localhost:8443
-    realm: ecom-app
-    client-id: admin-cli
+    server-url: ${KEYCLOAK_SERVER_URL:http://localhost:8443}
+    realm: ${KEYCLOAK_REALM:ecom-app}
+    client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:ecommerce-admin-service}
+    client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:unconfigured}
+ecommerce:
+  registration:
+    enabled: false

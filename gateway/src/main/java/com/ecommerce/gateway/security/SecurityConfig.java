@@ -27,8 +27,11 @@ public class SecurityConfig {
                 .csrf(csrf-> csrf.disable())
                 .authorizeExchange(exchange-> exchange
 //                        chechk this pattern part if error fix will be /api/products/** mostly
+                        .pathMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
+                        .pathMatchers(org.springframework.http.HttpMethod.GET, "/products", "/products/**").permitAll()
+                        .pathMatchers("/products", "/products/**").hasRole("ADMIN")
                         .pathMatchers(org.springframework.http.HttpMethod.POST, "/users", "/users/").permitAll()
-                        .pathMatchers("/users/me", "/orders/**", "/cart/**", "/products/**").authenticated()
+                        .pathMatchers("/users/me", "/orders", "/orders/**", "/cart", "/cart/**").authenticated()
                         .anyExchange().denyAll())
                 .oauth2ResourceServer(oauth2->oauth2.jwt(jwt->
                         jwt.jwtAuthenticationConverter(grantedAuthoritiesExtractor())))

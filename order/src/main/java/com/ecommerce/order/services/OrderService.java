@@ -13,10 +13,11 @@ import lombok.RequiredArgsConstructor;
 //import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.cloud.stream.function.StreamBridge;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -28,7 +29,16 @@ public class OrderService {
 //    private final RabbitTemplate rabbitTemplate;
     private final StreamBridge streamBridge;
 
+    @Value("${ecommerce.checkout.enabled:false}")
+    private boolean checkoutEnabled;
+
+    @Transactional
     public Optional<OrderResponse> createOrder(String userId) {
+        if (!checkoutEnabled) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
+                    "Checkout is temporarily unavailable while inventory reservation and payment safety are implemented");
+        }
         // Validate for cart items
         List<CartItem> cartItems = cartService.getCart(userId);
         if (cartItems.isEmpty()) {
@@ -44,7 +54,7 @@ public class OrderService {
 
         // Calculate total price
         BigDecimal totalPrice = cartItems.stream()
-                .map(CartItem::getPrice)
+                .map(item -> item.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         // Create order
@@ -80,9 +90,19 @@ public class OrderService {
 
 //        rabbitTemplate.convertAndSend("order.exchange","order.tracking",
 //                Map.of("orderId",savedOrder.getId(),"status","CREATED"));
-        streamBridge.send("createOrder-out-0",event);
+        // TODO: use transactional outbox; broker publish is not part of the DB transaction.
+        boolean published = streamBridge.send("createOrder-out-0", event);
+        if (!published) {
+            throw new IllegalStateException("Order event was not accepted by the broker");
+        }
 
         return Optional.of(mapToOrderResponse(savedOrder));
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getOrders(String userId) {
+        return orderRepository.findByUserIdOrderByCreatedAtDesc(userId).stream()
+                .map(this::mapToOrderResponse).toList();
     }
 
     private List<OrderItemDTO> mapToOrderItemDTOs(List<OrderItem> items){

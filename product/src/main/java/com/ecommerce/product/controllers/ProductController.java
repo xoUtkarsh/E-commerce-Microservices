@@ -1,6 +1,7 @@
 package com.ecommerce.product.controllers;
 
 import com.ecommerce.product.dto.ProductRequest;
+import jakarta.validation.Valid;
 import com.ecommerce.product.dto.ProductResponse;
 import com.ecommerce.product.services.ProductService;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +27,7 @@ public class ProductController {
     }
 
     @PostMapping
-    public ResponseEntity<ProductResponse> createProduct(@RequestBody ProductRequest productRequest) {
+    public ResponseEntity<ProductResponse> createProduct(@Valid @RequestBody ProductRequest productRequest) {
         return new ResponseEntity<ProductResponse>(productService.createProduct(productRequest),
                 HttpStatus.CREATED);
     }
